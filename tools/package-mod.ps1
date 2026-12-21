@@ -4,7 +4,8 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$GameDir = 'F:\SteamLibrary\steamapps\common\Big Walk',
+    # The game's folder: -GameDir, or the BIGWALK_DIR variable.
+    [string]$GameDir = ($env:BIGWALK_DIR -split ';')[0],
     [string]$Configuration = 'Release',
     [string]$OutDir = (Join-Path $PSScriptRoot '..\dist')
 )
@@ -15,6 +16,7 @@ $repo = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sln = Join-Path $repo 'mod\BigWalkArchipelago.sln'
 $buildOut = Join-Path $repo "mod\src\bin\$Configuration\net6.0"
 
+if (-not $GameDir) { throw 'Pass -GameDir or set BIGWALK_DIR to the game folder.' }
 if (-not (Test-Path $GameDir)) {
     throw "Game folder not found: $GameDir"
 }
@@ -124,7 +126,7 @@ BepInEx\licenses\.
 Set-Content -Path (Join-Path $stage 'README.txt') -Value $readme -Encoding utf8
 
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
-$zip = Join-Path (Resolve-Path $OutDir) "BigWalkArchipelago-$version-$stamp.zip"
+$zip = Join-Path (Resolve-Path $OutDir) 'BigWalkArchipelago.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 
 Write-Host '== Compressing ==' -ForegroundColor Cyan
@@ -146,4 +148,4 @@ Remove-Item $stage -Recurse -Force
 
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
 Write-Host ''
-Write-Host "Package ready: $zip ($size MB)" -ForegroundColor Green
+Write-Host "Package ready: $zip, version $version ($size MB)" -ForegroundColor Green
