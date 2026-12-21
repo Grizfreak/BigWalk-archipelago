@@ -111,7 +111,7 @@ stateDiagram-v2
     Connecting --> Failed: refused, or no answer after 15 s
     Connected --> Failed: socket closed
     Failed --> Connecting: tried again every 10 s
-    Connected --> Connected: OnJustConnected resends the checks, then the item cursor
+    Connected --> Connected: OnJustConnected reads the item cursor, then resends the checks
 ```
 
 ## Saves and config
@@ -162,5 +162,12 @@ load BepInEx.
 
 ## In-game tests
 
-Before a version is published, it is played on two machines with the zip that will be published. What was seen is ticked
-in an issue made from the "Release test" template, with the logs of both machines, and the release links to it.
+Before a version is published, it is played with the zip and the apworld that will be published:
+
+- **loopback**: seed settings (options, logic) on one PC, with the Debug build of the same commit and a loopback
+  guest (`tools/launch-guest.ps1`) that joins over 127.0.0.1 through Mirror like a real guest;
+- **real network**: what happens between players (joining, items, checks, leaving and coming back) on two PCs on
+  the same local network, with the published zip, the guest joining through the game's own matchmaking (EOS).
+
+What was seen is ticked in an issue made from the "Release test" template, with the logs of every instance, and the
+release links to it. Linux and the Steam Deck are not tested.
