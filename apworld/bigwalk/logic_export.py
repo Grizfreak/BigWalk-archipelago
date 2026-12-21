@@ -1,4 +1,4 @@
-"""The world's rule-builder logic as data in slot_data, for outside trackers."""
+"""The world's rule-builder logic as data in slot_data, for the mod and outside trackers."""
 
 from __future__ import annotations
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BigWalkArchipelago.Core.Hub
 {
-    // Two hub notice board signs: hints this slot asked for (`hint_board`) and checks left.
+    // Two hub notice board signs: hints this slot asked for (`hint_board`) and checks to do.
     internal static class HintBoards
     {
         private const string Tag = "[" + nameof(HintBoards) + "]";
@@ -129,7 +129,11 @@ namespace BigWalkArchipelago.Core.Hub
                     Write(_hintSign, _hintWritten);
                 }
                 if (_checkLocked)
-                    Write(_checkSign, CheckText(connection));
+                {
+                    TrackerState.Tick();
+                    if (TrackerState.Ready)
+                        Write(_checkSign, CheckText(connection));
+                }
             }
             catch (Exception ex)
             {
@@ -193,22 +197,29 @@ namespace BigWalkArchipelago.Core.Hub
 
         private static string CheckText(ApConnection connection)
         {
-            var checkedIds = connection.CheckedLocations();
-            var hinted = new List<string>();
-            foreach (var id in connection.HintedLocations())
-            {
-                if (!checkedIds.Contains(id))
-                    hinted.Add(connection.LocationName(id));
-            }
-            hinted.Sort(StringComparer.Ordinal);
+            var text = new StringBuilder($"{CheckTitle} {connection.UncheckedCount(TrackerState.Checked)}");
+            var inLogic = TrackerState.InLogic;
+            if (inLogic == null)
+                return text.ToString();
 
-            var text = new StringBuilder($"{CheckTitle} {connection.UncheckedCount(checkedIds)}");
-            if (hinted.Count == 0)
-                return text.Append("\nno hint here").ToString();
-            for (var i = 0; i < hinted.Count && i < MaxChecks; i++)
-                text.Append("\n- ").Append(hinted[i]);
-            if (hinted.Count > MaxChecks)
-                text.Append($"\n(and {hinted.Count - MaxChecks} more)");
+            // Those a hint points to first.
+            var open = new List<string>();
+            var hinted = 0;
+            foreach (var (id, name) in inLogic)
+            {
+                if (TrackerState.Checked.Contains(id))
+                    continue;
+                if (TrackerState.Hinted.Contains(id))
+                    open.Insert(hinted++, name);
+                else
+                    open.Add(name);
+            }
+
+            text.Append($"\n{open.Count} in logic");
+            for (var i = 0; i < open.Count && i < MaxChecks; i++)
+                text.Append("\n- ").Append(open[i]);
+            if (open.Count > MaxChecks)
+                text.Append($"\n(and {open.Count - MaxChecks} more)");
             return text.ToString();
         }
 

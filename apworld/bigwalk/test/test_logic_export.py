@@ -1,4 +1,4 @@
-"""The logic sent to trackers, evaluated the way a tracker does, must agree with Archipelago's."""
+"""The logic sent to the mod and to trackers, evaluated the way they do, must agree with Archipelago's."""
 
 import json
 from collections import Counter
@@ -6,7 +6,6 @@ from typing import Any
 
 from BaseClasses import CollectionState, ItemClassification
 
-from ..options import MapTracker
 from .bases import BigWalkTestBase
 
 
@@ -89,7 +88,7 @@ class LogicExportChecks:
 
 
 class TestSentWithoutTheBoard(LogicExportChecks, BigWalkTestBase):
-    """Outside trackers read the logic, so it travels with the board and the map tracker off."""
+    """Outside trackers read the logic too, so it travels with the board and the map tracker off."""
 
     def test_the_logic_is_there(self) -> None:
         slot_data = self.world.fill_slot_data()
@@ -97,8 +96,12 @@ class TestSentWithoutTheBoard(LogicExportChecks, BigWalkTestBase):
         self.assertEqual(slot_data["map_tracker"], "off")
         self.assertIn("logic", slot_data)
 
-    def test_in_logic_is_still_read(self) -> None:
-        self.assertEqual(MapTracker.from_any("in_logic").current_key, "all")
+
+class TestInLogic(LogicExportChecks, BigWalkTestBase):
+    options = {"map_tracker": "in_logic"}
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(self.world.fill_slot_data()["map_tracker"], "in_logic")
 
 
 class TestEverythingLocked(LogicExportChecks, BigWalkTestBase):

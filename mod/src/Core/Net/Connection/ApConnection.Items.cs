@@ -24,6 +24,10 @@ namespace BigWalkArchipelago.Core.Net
             return _incomingItems.TryDequeue(out item);
         }
 
+        // Every item this slot has received, starting items included; the client hands out a copy.
+        internal IReadOnlyList<ItemInfo> ReceivedItems() =>
+            _session != null ? _session.Items.AllItemsReceived : Array.Empty<ItemInfo>();
+
         // ApRuntime waits for this to go quiet before reconciling gourds.
         internal bool HasPendingItems => !_incomingItems.IsEmpty;
     }

@@ -28,7 +28,7 @@ namespace BigWalkArchipelago.Core.Hub
             internal bool Hinted;
         }
 
-        // Hinted checks get a glowing gold stick.
+        // Hinted checks get a glowing gold stick, shown even out of logic.
         private static readonly Color Gold = new(1.6f, 1.2f, 0.25f, 1f);
         private static readonly Color Glow = new(2.2f, 2.2f, 2f, 1f);
         private static readonly HashSet<Renderer> Glowing = new();
