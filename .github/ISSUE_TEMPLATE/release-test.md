@@ -13,7 +13,7 @@ the published zip itself is smoke-tested as host.
   through Mirror. With `-NetSim <preset>`, they join through `tools/netsim.py`, which delays, drops and cuts packets.
 - **Smoke test** (same PC): the published `BigWalkArchipelago.zip` in a clean install, played solo as host.
 
-How to set it up: [mod/README.md, "Testing on one PC"](https://github.com/Grizfreak/BigWalk-archipelago-review/blob/master/mod/README.md#testing-on-one-pc).
+How to set it up: [mod/README.md, "Testing on one PC"](https://github.com/Grizfreak/BigWalk-archipelago/blob/master/mod/README.md#testing-on-one-pc).
 Tick a line once it was seen. A line that fails stays unticked, with a comment on what happened.
 
 - Version:

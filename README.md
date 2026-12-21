@@ -8,10 +8,10 @@ The latest version:
 
 | File | Who needs it |
 | --- | --- |
-| [BigWalkArchipelago.zip](https://github.com/Grizfreak/BigWalk-archipelago-review/releases/latest/download/BigWalkArchipelago.zip) | every player in the session, host and guests alike |
-| [bigwalk.apworld](https://github.com/Grizfreak/BigWalk-archipelago-review/releases/latest/download/bigwalk.apworld) | whoever generates the seed (Archipelago 0.6.7 or newer) |
+| [BigWalkArchipelago.zip](https://github.com/Grizfreak/BigWalk-archipelago/releases/latest/download/BigWalkArchipelago.zip) | every player in the session, host and guests alike |
+| [bigwalk.apworld](https://github.com/Grizfreak/BigWalk-archipelago/releases/latest/download/bigwalk.apworld) | whoever generates the seed (Archipelago 0.6.7 or newer) |
 
-Every [release](https://github.com/Grizfreak/BigWalk-archipelago-review/releases) holds both files.
+Every [release](https://github.com/Grizfreak/BigWalk-archipelago/releases) holds both files.
 A mod and an apworld whose first two numbers match (1.1.0 and 1.1.3) play together; the third number of each moves on its
 own.
 
@@ -33,7 +33,7 @@ folder, no coding.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/Grizfreak/BigWalk-archipelago-review/issues) and
+Open an [issue](https://github.com/Grizfreak/BigWalk-archipelago/issues) and
 attach `BepInEx/LogOutput.log` from the **host's** machine, and from any other
 player whose screen showed the problem: in co-op, what goes wrong on a machine
 is usually only visible in that machine's own log.
