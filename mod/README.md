@@ -160,6 +160,17 @@ and produces the player zip (BepInEx included).
 Launch the game through Steam: running the executable directly does not always
 load BepInEx.
 
+## Logic test
+
+`ApLogic` evaluates the rules the seed sends in slot_data. `tests/LogicTests` compares it with what Archipelago
+itself reaches in the test seeds, and needs neither the game nor its DLLs. CI runs it; by hand, from an Archipelago
+checkout that holds the world (see [the apworld's README](../apworld/README.md#development-and-tests)):
+
+```
+python <here>\tools\logic_cases.py cases.json
+dotnet run --project <here>\mod\tests\LogicTests -- cases.json
+```
+
 ## In-game tests
 
 Each version is played before it is published, at two levels:

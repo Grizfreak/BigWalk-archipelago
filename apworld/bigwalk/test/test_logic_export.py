@@ -65,19 +65,19 @@ class LogicExportChecks:
 
     run_default_tests = False
 
-    def compare(self, received_items: list) -> None:
-        logic = json.loads(json.dumps(self.world.fill_slot_data()["logic"]))
+    def expected(self, received_items: list) -> set[str]:
+        """The locations Archipelago itself reaches with these items, events included."""
         state = CollectionState(self.multiworld)
         for item in received_items:
             state.collect(item, prevent_sweep=True)
         events = [location for location in self.multiworld.get_locations(self.player) if location.address is None]
         state.sweep_for_advancements(events)
+        return {location.name for location in self.multiworld.get_locations(self.player) if location.can_reach(state)}
 
-        theirs = {location.name for location in self.multiworld.get_locations(self.player)
-                  if location.address is not None and location.can_reach(state)}
-        ours = {name for name in reachable(logic, Counter(item.name for item in received_items))
-                if self.multiworld.get_location(name, self.player).address is not None}
-        self.assertEqual(theirs, ours)
+    def compare(self, received_items: list) -> None:
+        logic = json.loads(json.dumps(self.world.fill_slot_data()["logic"]))
+        ours = reachable(logic, Counter(item.name for item in received_items))
+        self.assertEqual(self.expected(received_items), ours)
 
     def test_agrees_with_archipelago(self) -> None:
         progression = [item for item in self.multiworld.itempool

@@ -49,6 +49,14 @@ jobs:
       - name: The world's own tests
         working-directory: archipelago
         run: pytest worlds/bigwalk/test -n auto
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: The mod's logic agrees with Archipelago
+        working-directory: archipelago
+        run: |
+          python ../bigwalk/tools/logic_cases.py "$RUNNER_TEMP/logic-cases.json"
+          dotnet run --project ../bigwalk/mod/tests/LogicTests -- "$RUNNER_TEMP/logic-cases.json"
       - name: Archipelago's general tests
         working-directory: archipelago
         run: pytest test/general test/options -n auto
