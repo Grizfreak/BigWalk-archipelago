@@ -8,8 +8,10 @@ namespace BigWalkArchipelago.Core.Hub
         private const string Tag = "[" + nameof(MapTracker) + "]";
         private const float TickSeconds = 1f;
 
-        private static readonly Color Grey = new(0.55f, 0.55f, 0.55f, 1f);
-        private const float GreyAmount = 0.8f;
+        private static readonly Color Grey = new(0.1f, 0.1f, 0.1f, 1f);
+        private const float GreyAmount = 0.9f;
+        // Size tells them apart too: a shade alone gets lost on the rocks.
+        private const float GreySize = 0.5f;
 
         private static GourdMap _map;
         private static float _tickAt;
@@ -17,6 +19,7 @@ namespace BigWalkArchipelago.Core.Hub
         private static readonly Dictionary<int, Color[]> Original = new();
         private static readonly Dictionary<int, PropertyBlockHelper> Greyed = new();
         private static readonly Dictionary<int, GourdFlag> HiddenFlags = new();
+        private static readonly Dictionary<int, (GourdFlag flag, Vector3 scale)> SmallFlags = new();
         private static int _loggedBuilt;
 
         private sealed class Marker
@@ -24,6 +27,7 @@ namespace BigWalkArchipelago.Core.Hub
             internal GameObject Root;
             internal readonly List<(Renderer renderer, MaterialPropertyBlock own, MaterialPropertyBlock grey)> Parts = new();
             internal bool Greyed;
+            internal bool Small;
             internal Renderer Stick;
             internal bool Hinted;
         }
@@ -57,7 +61,7 @@ namespace BigWalkArchipelago.Core.Hub
         private const float StackStep = 0.03f;
         private const float SpreadStep = 0.09f;
         private static readonly Color StickColour = new(0.25f, 0.35f, 0.75f);
-        private static readonly Color GreyTint = new(0.35f, 0.35f, 0.35f, 1f);
+        private static readonly Color GreyTint = new(0.1f, 0.1f, 0.1f, 1f);
 
         private static bool On => IsGuest
             ? _mirrored != null
@@ -93,6 +97,7 @@ namespace BigWalkArchipelago.Core.Hub
                     Original.Clear();
                     Greyed.Clear();
                     HiddenFlags.Clear();
+                    SmallFlags.Clear();
                     Markers.Clear();
                     Built.Clear();
                     Glowing.Clear();

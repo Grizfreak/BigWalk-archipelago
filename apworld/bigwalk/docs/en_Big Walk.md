@@ -108,7 +108,7 @@ What the logic asks for:
 
 In the hub, `hint_board` (on) shows your hints and takes new ones, and `tracker_board` counts the checks left and names
 some you can do now. `map_tracker` puts the checks on the Map Room's map: only those you can do now with `in_logic`, or
-all of them with `all`, the others in grey.
+all of them with `all`, the others small and dark.
 
 ## Traps and bonuses
 

@@ -72,7 +72,7 @@ class MapTracker(Choice):
 
     - off: the game's map.
     - in_logic: only the checks you can do now, and those a hint points to.
-    - all: every check not done, those out of logic greyed.
+    - all: every check not done, those out of logic small and dark.
 
     A check a hint points to stands on a gold pin.
     """

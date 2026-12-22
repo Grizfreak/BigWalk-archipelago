@@ -60,6 +60,18 @@ namespace BigWalkArchipelago.Core.Hub
             helper.Refresh();
         }
 
+        private static void Shrink(GourdFlag flag, bool small)
+        {
+            var id = flag.GetInstanceID();
+            if (small && !SmallFlags.ContainsKey(id))
+            {
+                SmallFlags[id] = (flag, flag.transform.localScale);
+                flag.transform.localScale *= GreySize;
+            }
+            else if (!small && SmallFlags.Remove(id, out var saved))
+                flag.transform.localScale = saved.scale;
+        }
+
         private static void ApplyFlags(Dictionary<string, byte> states)
         {
             foreach (var flag in _map.GetComponentsInChildren<GourdFlag>(true))
@@ -73,6 +85,8 @@ namespace BigWalkArchipelago.Core.Hub
                     FlagStick(flag, false);
                     continue;
                 }
+                // Before the stick: it is a child sized for a full flag.
+                Shrink(flag, (state & GreyBit) != 0 && !hinted);
                 FlagStick(flag, hinted);
                 Show(flag);
                 foreach (var helper in flag.GetComponentsInChildren<PropertyBlockHelper>(true))
@@ -111,6 +125,12 @@ namespace BigWalkArchipelago.Core.Hub
             }
             Greyed.Clear();
             Original.Clear();
+            foreach (var (flag, _) in new List<(GourdFlag, Vector3)>(SmallFlags.Values))
+            {
+                if (flag != null)
+                    Shrink(flag, false);
+            }
+            SmallFlags.Clear();
             foreach (var flag in new List<GourdFlag>(HiddenFlags.Values))
             {
                 if (flag != null)
