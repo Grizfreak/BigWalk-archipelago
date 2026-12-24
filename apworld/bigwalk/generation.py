@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import random
 from collections import Counter
 from typing import TYPE_CHECKING
 
@@ -52,11 +51,10 @@ def generate_early(world: BigWalkWorld) -> None:
     world.peg_tiles = _draw_the_tiles(world)
     world.peg_drawings = {}
     if world.options.custom_drawings:
-        own = random.Random(f"{world.multiworld.seed}-{world.player}-drawings")
-        world.peg_drawings = tiles.draw_drawings(own, [drawing.key for drawing in tiles.CUSTOM_DRAWINGS])
+        world.peg_drawings = tiles.draw_drawings(world.random,
+                                                 [drawing.key for drawing in tiles.CUSTOM_DRAWINGS])
     if world.options.mirrored_poses.value:
-        poses = random.Random(f"{world.multiworld.seed}-{world.player}-poses")
-        world.peg_drawings.update(tiles.draw_poses(poses, world.options.mirrored_poses.value))
+        world.peg_drawings.update(tiles.draw_poses(world.random, world.options.mirrored_poses.value))
     world.deposit_amounts = _pick_deposit_amounts(world, world.gourd_count)
     world.cabin_fever = _cabin_fever_waits(world)
     world.deposit_goal = world.options.gourds_required.value
@@ -80,7 +78,7 @@ def generate_early(world: BigWalkWorld) -> None:
 
 
 def _draw_the_tiles(world: BigWalkWorld) -> tuple[str, ...]:
-    """Own generator, so the tiles do not change what the rest of the seed draws."""
+    """The nine drawings of the basic tiles, among those the options allow."""
     mode = world.options.custom_tiles
     if mode == bigwalk_options.CustomTiles.option_off:
         return tiles.VANILLA_TILES
@@ -95,8 +93,7 @@ def _draw_the_tiles(world: BigWalkWorld) -> tuple[str, ...]:
         candidates = [*tiles.VANILLA_TILES, *matching]
         if mode == bigwalk_options.CustomTiles.option_matching_first:
             preferred = matching
-    own = random.Random(f"{world.multiworld.seed}-{world.player}-tiles")
-    return tiles.draw(own, candidates, world.options.custom_tile_weights.value,
+    return tiles.draw(world.random, candidates, world.options.custom_tile_weights.value,
                       sorted(world.options.custom_tile_choices.value), preferred)
 
 
