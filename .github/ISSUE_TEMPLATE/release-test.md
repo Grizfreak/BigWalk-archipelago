@@ -76,6 +76,7 @@ Not tested, and why:
 
 - [ ] Every instance: the title screen shows no error, Settings > Archipelago is there, and the logs name the same build.
 - [ ] Every instance: the `.cfg` of the last version keeps its values on the first start.
+- [ ] The title logo: the circles arrive with the splash music, and it is whole after a skipped splash.
 - [ ] Host: Test connection answers in words, and the corner of the screen shows the connection.
 - [ ] Guest: joins, and sees the host's connection line.
 - [ ] Guest: leaves and comes back; nothing is doubled or missing.
@@ -98,6 +99,8 @@ Not tested, and why:
 - [ ] A trap and a bonus: both players get them, and both end.
 - [ ] The host's own tile and sound reach the guest.
 - [ ] Hint sign, tracker board and map: the hinted check has a gold pin on both maps, and leaves once done.
+- [ ] `map_tracker: in_logic`: an item received adds its pins to both maps, and the sign's count follows.
+- [ ] `map_tracker: all`: the checks out of logic are small and dark on both maps, those with a hint stay full size.
 - [ ] `random_colors`: the same colours on both screens.
 - [ ] `big_climb`: the board in the hub ticks it.
 

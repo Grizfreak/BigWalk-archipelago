@@ -12,7 +12,7 @@ The latest version:
 | [bigwalk.apworld](https://github.com/Grizfreak/BigWalk-archipelago/releases/latest/download/bigwalk.apworld) | whoever generates the seed (Archipelago 0.6.7 or newer) |
 
 Every [release](https://github.com/Grizfreak/BigWalk-archipelago/releases) holds both files.
-A mod and an apworld whose first two numbers match (1.1.0 and 1.1.3) play together; the third number of each moves on its
+A mod and an apworld whose first two numbers match (1.2.0 and 1.2.3) play together; the third number of each moves on its
 own.
 
 ## Getting started
