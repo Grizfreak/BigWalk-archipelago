@@ -119,7 +119,11 @@ namespace BigWalkArchipelago.Core.Net
             data.CabinFeverHideTimer = GetBool(raw, "cabin_fever_hide_timer", false);
             data.TrackerBoard = GetBool(raw, "tracker_board", false);
             data.HintBoard = GetBool(raw, "hint_board", true);
-            data.MapTracker = GetString(raw, "map_tracker", "off") != "off";
+            var mapTracker = GetString(raw, "map_tracker", "off");
+            data.MapTracker = mapTracker != "off";
+            data.MapOnlyInLogic = mapTracker == "in_logic";
+            if (data.TrackerBoard || data.MapTracker)
+                data.Logic = ReadLogic(raw);
             data.CabinFeverLongHideTimer = GetBool(raw, "cabin_fever_long_hide_timer", false);
 
             foreach (var pair in GetMap(raw, "effect_items"))
@@ -167,6 +171,21 @@ namespace BigWalkArchipelago.Core.Net
             }
 
             return data;
+        }
+
+        private static ApLogic ReadLogic(Dictionary<string, object> raw)
+        {
+            if (!raw.TryGetValue("logic", out var value) || value is not Newtonsoft.Json.Linq.JObject logic)
+                return null;
+            try
+            {
+                return ApLogic.From(logic);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogWarning($"[{nameof(ApSlotData)}] Unreadable logic ({ex.Message}); the trackers show every check.");
+                return null;
+            }
         }
 
         private static string GetString(Dictionary<string, object> raw, string key, string fallback)
