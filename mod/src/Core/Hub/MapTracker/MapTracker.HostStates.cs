@@ -61,7 +61,9 @@ namespace BigWalkArchipelago.Core.Hub
             {
                 var done = TrackerState.Checked.Contains(id);
                 var hinted = TrackerState.Hinted.Contains(id);
-                states[key] = (byte)((done ? 0 : Visible) | (hinted ? HintBit : 0));
+                var inLogic = TrackerState.IsInLogic(id);
+                var shown = !done && (inLogic || hinted || !ApRuntime.SlotData.MapOnlyInLogic);
+                states[key] = (byte)((shown ? Visible : 0) | (inLogic ? 0 : GreyBit) | (hinted ? HintBit : 0));
             }
 
             var objectives = new List<string>(ApObjectives.Keys);

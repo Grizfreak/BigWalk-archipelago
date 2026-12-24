@@ -72,6 +72,10 @@
         internal bool TrackerBoard { get; private set; }
         internal bool HintBoard { get; private set; } = true;
         internal bool MapTracker { get; private set; }
+        // `map_tracker: in_logic`: the map leaves out what is out of logic, instead of greying it.
+        internal bool MapOnlyInLogic { get; private set; }
+        // Null when no board uses it, or when it could not be read.
+        internal ApLogic Logic { get; private set; }
 
         internal bool CabinFeverLongHideTimer { get; private set; }
 

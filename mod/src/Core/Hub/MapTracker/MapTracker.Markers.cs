@@ -32,6 +32,13 @@ namespace BigWalkArchipelago.Core.Hub
             }
 
             var hinted = (state & HintBit) != 0;
+            var small = grey && !hinted;
+            if (small != marker.Small)
+            {
+                marker.Small = small;
+                marker.Root.transform.localScale *= small ? GreySize : 1f / GreySize;
+            }
+
             if (marker.Stick != null && hinted != marker.Hinted)
             {
                 marker.Hinted = hinted;
