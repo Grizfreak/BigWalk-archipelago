@@ -215,6 +215,7 @@ namespace BigWalkArchipelago.Core.Net
                 KeyFeatures.TickPending();
 
                 KeyCustody.Tick();
+                OpenDoorKey.Tick();
             }
 
             // Outside the world gate: an ending tears its world down while the socket is still up.
