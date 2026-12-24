@@ -95,10 +95,12 @@ namespace BigWalkArchipelago.Core.Hub
             marker.Root.transform.SetParent(_map.transform, true);
             marker.Root.transform.position = at;
 
+            // A cylinder is two units tall.
             var stick = WorldButtons.MakeSlab("stick", at + Vector3.up * (stickHeight / 2f), Quaternion.identity,
-                new Vector3(0.012f, stickHeight, 0.012f), stickColour);
+                new Vector3(StickWidth, stickHeight / 2f, StickWidth), stickColour, PrimitiveType.Cylinder);
             stick.transform.SetParent(marker.Root.transform, true);
             marker.Stick = stick.GetComponent<Renderer>();
+            marker.Height = stickHeight;
 
             var model = new GameObject("model");
             model.transform.SetParent(marker.Root.transform, false);

@@ -61,9 +61,10 @@ namespace BigWalkArchipelago.Core.Hub
             Plugin.Log.LogInfo($"[{nameof(WorldButtons)}] Plate '{plate.gameObject.name}' replaced by a {colour} slab.");
         }
 
-        internal static GameObject MakeSlab(string name, Vector3 position, Quaternion rotation, Vector3 size, Color colour)
+        internal static GameObject MakeSlab(string name, Vector3 position, Quaternion rotation, Vector3 size, Color colour,
+            PrimitiveType shape = PrimitiveType.Cube)
         {
-            var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var slab = GameObject.CreatePrimitive(shape);
             slab.name = name;
             slab.transform.SetPositionAndRotation(position, rotation);
             slab.transform.localScale = size;
