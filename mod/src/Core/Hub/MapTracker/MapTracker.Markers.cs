@@ -31,21 +31,25 @@ namespace BigWalkArchipelago.Core.Hub
                 return;
             }
 
-            var hinted = (state & HintBit) != 0;
-            var small = grey && !hinted;
-            if (small != marker.Small)
+            var size = SizeOf(state);
+            if (size != marker.Size)
             {
-                marker.Small = small;
-                marker.Root.transform.localScale *= small ? GreySize : 1f / GreySize;
+                marker.Root.transform.localScale *= size / marker.Size;
+                marker.Size = size;
             }
 
+            var hinted = (state & HintBit) != 0;
             if (marker.Stick != null && hinted != marker.Hinted)
             {
                 marker.Hinted = hinted;
                 if (hinted)
+                {
+                    Stand(marker, HintLift + marker.Height - StickHeight, WireWidth);
                     Glowing.Add(marker.Stick);
+                }
                 else
                 {
+                    Stand(marker, marker.Height * marker.Size, StickWidth * marker.Size);
                     Glowing.Remove(marker.Stick);
                     Tint(marker.Stick, StickColour);
                 }
@@ -74,13 +78,7 @@ namespace BigWalkArchipelago.Core.Hub
             if (marker.Stick == null || open == marker.Hinted)
                 return;
             marker.Hinted = open;
-            var height = open ? OpenStick : ObjectiveStick;
-            var foot = marker.Root.transform.position;
-            marker.Stick.transform.localScale = new Vector3(open ? 0.025f : 0.012f, height, open ? 0.025f : 0.012f);
-            marker.Stick.transform.position = foot + Vector3.up * (height / 2f);
-            var model = marker.Root.transform.Find("model");
-            if (model != null)
-                model.position = foot + Vector3.up * (height + ModelSize / 2f);
+            Stand(marker, open ? OpenStick : ObjectiveStick, open ? 0.025f : StickWidth);
             if (open)
                 Rainbow.Add(marker.Stick);
             else
@@ -88,6 +86,17 @@ namespace BigWalkArchipelago.Core.Hub
                 Rainbow.Remove(marker.Stick);
                 Tint(marker.Stick, ObjectiveColour);
             }
+        }
+
+        // Sizes as seen on the map, whatever the marker's own scale.
+        private static void Stand(Marker marker, float height, float width)
+        {
+            var foot = marker.Root.transform.position;
+            marker.Stick.transform.localScale = new Vector3(width, height / 2f, width) / marker.Size;
+            marker.Stick.transform.position = foot + Vector3.up * (height / 2f);
+            var model = marker.Root.transform.Find("model");
+            if (model != null)
+                model.position = foot + Vector3.up * (height + ModelSize * marker.Size / 2f);
         }
 
         private static void PulseHints()
@@ -114,12 +123,9 @@ namespace BigWalkArchipelago.Core.Hub
 
         private static void DestroyMarkers()
         {
-            foreach (var stick in FlagSticks.Values)
-            {
-                if (stick != null)
-                    UnityEngine.Object.Destroy(stick);
-            }
-            FlagSticks.Clear();
+            foreach (var hint in FlagHints.Values)
+                DropHint(hint);
+            FlagHints.Clear();
             Glowing.Clear();
             Rainbow.Clear();
             foreach (var marker in Markers.Values)

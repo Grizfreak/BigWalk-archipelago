@@ -60,16 +60,20 @@ namespace BigWalkArchipelago.Core.Hub
             helper.Refresh();
         }
 
-        private static void Shrink(GourdFlag flag, bool small)
+        private static float SizeOf(byte state) =>
+            (state & HintBit) != 0 ? HintSize : (state & GreyBit) != 0 ? GreySize : 1f;
+
+        private static void Resize(GourdFlag flag, float size)
         {
             var id = flag.GetInstanceID();
-            if (small && !SmallFlags.ContainsKey(id))
+            if (!FlagScales.TryGetValue(id, out var saved))
             {
-                SmallFlags[id] = (flag, flag.transform.localScale);
-                flag.transform.localScale *= GreySize;
+                if (size == 1f)
+                    return;
+                saved = (flag, flag.transform.localScale);
+                FlagScales[id] = saved;
             }
-            else if (!small && SmallFlags.Remove(id, out var saved))
-                flag.transform.localScale = saved.scale;
+            flag.transform.localScale = saved.scale * size;
         }
 
         private static void ApplyFlags(Dictionary<string, byte> states)
@@ -82,37 +86,45 @@ namespace BigWalkArchipelago.Core.Hub
                 if ((state & Visible) == 0)
                 {
                     Hide(flag);
-                    FlagStick(flag, false);
+                    MarkHint(flag, false);
                     continue;
                 }
-                // Before the stick: it is a child sized for a full flag.
-                Shrink(flag, (state & GreyBit) != 0 && !hinted);
-                FlagStick(flag, hinted);
                 Show(flag);
+                Resize(flag, SizeOf(state));
+                MarkHint(flag, hinted);
                 foreach (var helper in flag.GetComponentsInChildren<PropertyBlockHelper>(true))
                     SetGrey(helper, (state & GreyBit) != 0);
             }
         }
 
-        private static void FlagStick(GourdFlag flag, bool hinted)
+        // Raises the flag on a glowing wire, as the other markers stand on their stick.
+        private static void MarkHint(GourdFlag flag, bool hinted)
         {
             var key = flag.GetInstanceID();
-            FlagSticks.TryGetValue(key, out var stick);
-            if (hinted && stick == null)
+            FlagHints.TryGetValue(key, out var hint);
+            if (hinted && hint.wire == null)
             {
                 var foot = flag.transform.position;
-                stick = WorldButtons.MakeSlab("AP hint stick", foot + Vector3.down * 0.05f, Quaternion.identity,
-                    new Vector3(0.02f, 0.3f, 0.02f), Gold);
-                stick.transform.SetParent(flag.transform, true);
-                FlagSticks[key] = stick;
-                Glowing.Add(stick.GetComponent<Renderer>());
+                var home = flag.transform.localPosition;
+                // A cylinder is two units tall.
+                var wire = WorldButtons.MakeSlab("AP hint wire", foot + Vector3.up * ((HintLift - WireRoot) / 2f),
+                    Quaternion.identity, new Vector3(WireWidth, (HintLift + WireRoot) / 2f, WireWidth), Gold,
+                    PrimitiveType.Cylinder);
+                wire.transform.SetParent(flag.transform.parent, true);
+                flag.transform.position = foot + Vector3.up * HintLift;
+                FlagHints[key] = (flag, home, wire);
+                Glowing.Add(wire.GetComponent<Renderer>());
             }
-            else if (!hinted && stick != null)
-            {
-                Glowing.Remove(stick.GetComponent<Renderer>());
-                UnityEngine.Object.Destroy(stick);
-                FlagSticks.Remove(key);
-            }
+            else if (!hinted && FlagHints.Remove(key))
+                DropHint(hint);
+        }
+
+        private static void DropHint((GourdFlag flag, Vector3 home, GameObject wire) hint)
+        {
+            if (hint.flag != null)
+                hint.flag.transform.localPosition = hint.home;
+            if (hint.wire != null)
+                UnityEngine.Object.Destroy(hint.wire);
         }
 
         private static void RestoreAll()
@@ -125,12 +137,12 @@ namespace BigWalkArchipelago.Core.Hub
             }
             Greyed.Clear();
             Original.Clear();
-            foreach (var (flag, _) in new List<(GourdFlag, Vector3)>(SmallFlags.Values))
+            foreach (var (flag, scale) in FlagScales.Values)
             {
                 if (flag != null)
-                    Shrink(flag, false);
+                    flag.transform.localScale = scale;
             }
-            SmallFlags.Clear();
+            FlagScales.Clear();
             foreach (var flag in new List<GourdFlag>(HiddenFlags.Values))
             {
                 if (flag != null)

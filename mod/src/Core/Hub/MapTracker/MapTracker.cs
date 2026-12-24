@@ -12,6 +12,11 @@ namespace BigWalkArchipelago.Core.Hub
         private const float GreyAmount = 0.9f;
         // Size tells them apart too: a shade alone gets lost on the rocks.
         private const float GreySize = 0.5f;
+        private const float HintSize = 1.5f;
+        private const float HintLift = 0.6f;
+        private const float WireRoot = 0.3f;
+        // Just wider than the flag's own pole, which it hides.
+        private const float WireWidth = 0.036f;
 
         private static GourdMap _map;
         private static float _tickAt;
@@ -19,7 +24,7 @@ namespace BigWalkArchipelago.Core.Hub
         private static readonly Dictionary<int, Color[]> Original = new();
         private static readonly Dictionary<int, PropertyBlockHelper> Greyed = new();
         private static readonly Dictionary<int, GourdFlag> HiddenFlags = new();
-        private static readonly Dictionary<int, (GourdFlag flag, Vector3 scale)> SmallFlags = new();
+        private static readonly Dictionary<int, (GourdFlag flag, Vector3 scale)> FlagScales = new();
         private static int _loggedBuilt;
 
         private sealed class Marker
@@ -27,16 +32,17 @@ namespace BigWalkArchipelago.Core.Hub
             internal GameObject Root;
             internal readonly List<(Renderer renderer, MaterialPropertyBlock own, MaterialPropertyBlock grey)> Parts = new();
             internal bool Greyed;
-            internal bool Small;
+            internal float Size = 1f;
+            internal float Height;
             internal Renderer Stick;
             internal bool Hinted;
         }
 
-        // Hinted checks get a glowing gold stick, shown even out of logic.
+        // Hinted checks glow gold and are larger, even out of logic.
         private static readonly Color Gold = new(1.6f, 1.2f, 0.25f, 1f);
         private static readonly Color Glow = new(2.2f, 2.2f, 2f, 1f);
         private static readonly HashSet<Renderer> Glowing = new();
-        private static readonly Dictionary<int, GameObject> FlagSticks = new();
+        private static readonly Dictionary<int, (GourdFlag flag, Vector3 home, GameObject wire)> FlagHints = new();
 
         // Built in the keys' order, so a spot's spread is the same on every machine.
         private static readonly Dictionary<string, Marker> Markers = new();
@@ -57,6 +63,7 @@ namespace BigWalkArchipelago.Core.Hub
         // Map units are metres; a gourd's flag stands about 0.2 above the relief.
         private const float ModelSize = 0.13f;
         private const float StickHeight = 0.2f;
+        private const float StickWidth = 0.012f;
         private const float Neighbour = 0.22f;
         private const float StackStep = 0.03f;
         private const float SpreadStep = 0.09f;
@@ -97,12 +104,12 @@ namespace BigWalkArchipelago.Core.Hub
                     Original.Clear();
                     Greyed.Clear();
                     HiddenFlags.Clear();
-                    SmallFlags.Clear();
+                    FlagScales.Clear();
                     Markers.Clear();
                     Built.Clear();
                     Glowing.Clear();
                     Rainbow.Clear();
-                    FlagSticks.Clear();
+                    FlagHints.Clear();
                     _placed.Clear();
                     _scene = null;
                     return;

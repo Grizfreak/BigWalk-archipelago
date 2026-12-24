@@ -100,7 +100,7 @@ Not tested, and why:
 - [ ] The host's own tile and sound reach the guest.
 - [ ] Hint sign, tracker board and map: the hinted check has a gold pin on both maps, and leaves once done.
 - [ ] `map_tracker: in_logic`: an item received adds its pins to both maps, and the sign's count follows.
-- [ ] `map_tracker: all`: the checks out of logic are small and dark on both maps, those with a hint stay full size.
+- [ ] `map_tracker: all`: the checks out of logic are small and dark on both maps, those with a hint keep their size and colours.
 - [ ] `random_colors`: the same colours on both screens.
 - [ ] `big_climb`: the board in the hub ticks it.
 
